@@ -1,17 +1,18 @@
 """Turns media/negg-peel.mp4 (the Higgsfield clip) into the home page's scroll frames in assets/anim/frames/.
 
-    python3 src/make_frames.py
+    python3 src/make_frames.py               # media/negg-peel.mp4
+    python3 src/make_frames.py other.mp4     # another clip
 
 The clip has a gray vignette behind the product. To make it melt into the page, this fits a smooth
 background model (a 2D polynomial over the empty parts of the frame) and divides it out, so the
 backdrop becomes flat BG. Shadows and the clear plastic keep their shading. Run src/build.py afterwards.
 """
-import glob, io, os, subprocess
+import glob, io, os, subprocess, sys
 import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = f"{ROOT}/media/negg-peel.mp4"
+SRC = sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/media/negg-peel.mp4"
 OUT = f"{ROOT}/assets/anim/frames"
 FPS, SIZE = 15, 720          # frames per second kept, output size in px
 BG = np.array([245, 245, 247], float)   # --bg-2 in styles.css

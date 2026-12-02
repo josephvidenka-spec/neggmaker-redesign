@@ -88,8 +88,8 @@
     const steps = $$(".sc", scene), hint = $(".scroll-hint", scene);
     const n = +film.dataset.frames, base = film.dataset.src, imgs = new Array(n);
     const END = .9;                 // the film finishes at 90% of the scroll, then holds on the peeled egg
-    const CAPS = [.06, .42, .62];   // caption changes: intro, shaking, shell coming off, done
-    const TILT = -18, STRAIGHT = [.43, .56];  // held slanted while it shakes, straightens out as the cap comes off
+    const CAPS = [.06, .44, .66];   // caption changes: intro, shaking, shell coming off, done
+    const TILT = -18, STRAIGHT = [.5, .62];  // held slanted while it shakes, straightens out as the cap comes off
     let step = 0, last = -1, loaded = false;
     function load() {
       if (loaded) return; loaded = true;
