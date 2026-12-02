@@ -79,77 +79,45 @@
   $$(".rv").forEach(el => io.observe(el));
 
   /* ---------- home: the shake scene ----------
-     Scroll progress p (0 to 1) through the tall section drives every layer:
-     tilt and shake, cracks, shell loosening, cap popping off, egg rising, shell falling, Negg falling away. */
+     Scroll progress p (0 to 1) through the tall section scrubs the film frame by frame (frames from the Higgsfield
+     clip, made by src/make_frames.py) and switches the captions: shake, shell lets go, hello Negg. */
   const scene = $("[data-scene=shake]");
   if (scene) {
-    const rig = $(".rig", scene), body = $(".l-body", scene), cap = $(".l-cap", scene), glow = $(".egg-glow", scene);
-    const naked = $(".naked", scene), steps = $$(".sc", scene), hint = $(".scroll-hint", scene);
-    const pcs = $$(".pc", scene).map((g, i) => ({ g, crack: g.querySelector(".crack"), cx: +g.dataset.cx, cy: +g.dataset.cy, i,
-      spin: (i % 2 ? 1 : -1) * (260 + (i * 37) % 200), drift: ((i * 53) % 7 - 3) * 18, delay: (i * 7 % 13) / 13 }));
-    const EX = 294, EY = 469;
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const easeOut = t => 1 - Math.pow(1 - t, 3);
-    let step = 0;
+    const film = $(".film", scene), cv = $("canvas", film), ctx = cv.getContext("2d"), poster = $("img", film);
+    const steps = $$(".sc", scene), hint = $(".scroll-hint", scene);
+    const n = +film.dataset.frames, base = film.dataset.src, imgs = new Array(n);
+    const END = .9;                 // the film finishes at 90% of the scroll, then holds on the peeled egg
+    const CAPS = [.06, .42, .62];   // caption changes: intro, shaking, shell coming off, done
+    let step = 0, last = -1, loaded = false;
+    function load() {
+      if (loaded) return; loaded = true;
+      // load every 4th frame first so a fast scroll still has something close to show, then fill in the rest
+      const order = [...Array(n).keys()].sort((a, b) => (a % 4 ? 1 : 0) - (b % 4 ? 1 : 0) || a - b);
+      order.forEach(i => { const im = new Image(); im.decoding = "async"; im.src = `${base}${String(i + 1).padStart(3, "0")}.jpg`;
+        im.onload = () => { imgs[i] = im; last = -1; req(); }; });
+    }
+    function show(f) {
+      if (f === last) return;
+      let k = f; while (k > 0 && !imgs[k]) k--;      // nearest loaded frame at or before f
+      if (!imgs[k]) return;
+      ctx.drawImage(imgs[k], 0, 0, cv.width, cv.height); last = f;
+      if (poster.style.opacity !== "0") poster.style.opacity = 0;
+    }
     function draw() {
       const r = scene.getBoundingClientRect();
       const p = clamp(-r.top / Math.max(1, scene.offsetHeight - innerHeight));
-      const k = p < .07 ? 0 : p < .38 ? 1 : p < .62 ? 2 : 3;
+      const k = CAPS.filter(c => p >= c).length;
       if (k !== step) { step = k; steps.forEach((el, i) => el.classList.toggle("on", i === k)); }
       hint.style.opacity = 1 - clamp(p * 14);
-
-      // tilt and shake: starts tilted, shakes harder then settles, then stands up straight
-      const s = clamp((p - .05) / .4);
-      const env = Math.pow(Math.sin(s * Math.PI), .7);
-      const osc = Math.sin(s * Math.PI * 22), osc2 = Math.sin(s * Math.PI * 22 + 1.3);
-      const upright = easeOut(clamp((p - .44) / .08));
-      const amp = reduce ? .25 : 1;
-      rig.style.transform = `translate(${osc2 * 16 * env * amp}px, ${-Math.abs(osc) * 12 * env * amp}px) rotate(${-16 * (1 - upright) + osc * 13 * env * amp}deg)`;
-
-      // cracks spread across the shell while shaking, then the shell loosens and shows white between pieces
-      const c = clamp((p - .1) / .24);
-      const loose = easeOut(clamp((p - .3) / .14));
-      // the cap pops off and tumbles away up and to the right
-      const cq = clamp((p - .48) / .2), cqe = easeOut(cq);
-      cap.style.transform = `translate(${cqe * 260}%, ${-Math.sin(cq * Math.PI) * 45 + cq * cq * 90}%) rotate(${cqe * 140}deg)`;
-      // the peeled egg rises out of the top, then settles in the middle
-      const RISE = 330;
-      const rise = easeOut(clamp((p - .54) / .14));
-      const settle = easeOut(clamp((p - .72) / .18));
-      const ey = lerp(-rise * RISE, -40, settle), ex = lerp(0, 53, settle), es = 1 + .22 * settle;
-      naked.setAttribute("transform", `translate(${EX + ex} ${EY + ey}) scale(${es}) translate(${-EX} ${-EY})`);
-      glow.style.opacity = settle;
-      // the Negg falls off the bottom of the screen
-      const f = clamp((p - .6) / .2);
-      body.style.transform = `translate(${f * 18}%, ${f * f * 160}%) rotate(${f * 28}deg)`;
-      body.style.opacity = f > .95 ? 0 : 1;
-
-      pcs.forEach(pc => {
-        const dx = pc.cx - EX, dy = pc.cy - EY, len = Math.hypot(dx, dy) || 1;
-        pc.crack.style.strokeDashoffset = 1 - clamp(c * 1.5 - pc.delay * .5);
-        // ride up with the egg, then let go and fall
-        const rel = .58 + pc.delay * .06;
-        const t = clamp((p - rel) / .22);
-        const lift = loose * 7;
-        let x = dx / len * lift, y = dy / len * lift;
-        if (t > 0) {
-          const yAtRelease = -easeOut(clamp((rel - .54) / .14)) * RISE;
-          x += (dx / len) * 160 * t + pc.drift * t;
-          y += yAtRelease - 120 * t + 2600 * t * t;
-        } else {
-          y += -rise * RISE;
-        }
-        const rot = (pc.i % 2 ? 4 : -4) * loose + pc.spin * t;
-        pc.g.setAttribute("transform", `translate(${x} ${y}) rotate(${rot} ${pc.cx} ${pc.cy})`);
-        pc.crack.style.opacity = t > 0 ? 0 : .85;
-      });
+      if (n) show(Math.round(clamp(p / END) * (n - 1)));
     }
     let ticking = false;
-    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; draw(); }); } };
+    function req() { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; draw(); }); } }
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => e.isIntersecting && load()), { rootMargin: "100% 0px" }).observe(scene);
+    else load();
     addEventListener("scroll", req, { passive: true }); addEventListener("resize", req);
     draw();
   }
-  $$("[data-rail]").forEach(b => b.addEventListener("click", () => { const r = b.closest(".wrap").querySelector(".rail"); r.scrollBy({ left: +b.dataset.rail * r.clientWidth * .8, behavior: "smooth" }); }));
 
   /* ---------- product page ---------- */
   const buy = $(".buy[data-product]");

@@ -5,7 +5,7 @@
 Pages keep Shopify's addresses (/products/..., /collections/..., /blogs/..., /pages/...)
 so existing links and search results keep working once the site is hosted.
 """
-import html, json, os, re, shutil
+import glob, html, json, os, re, shutil
 from datetime import date
 from urllib.parse import quote
 
@@ -319,11 +319,7 @@ def build_home():
     best = ["the-negg-the-worlds-greatest-boiled-egg-peeler", "negg-two-pack", "the-negg-four-pack", "egg-peeler-and-seasoning-mix-sample",
             "negg-deviled-egg-master-kit", "deviled-egg-master-kit", "deviled-egg-master-kit-traveller-edition", "negg-deviled-egg-piping-kit"]
     deviled = next((a for a in recipes if "classic" in a["handle"]), recipes[0])
-    shell = json.load(open(os.path.join(ROOT, "assets/anim/shell.json")))
-    ex, ey, erx, ery = shell["egg"]; bx, by, bw, bh = shell["eggbox"]
-    clips = "".join(f'<clipPath id="pc{i}"><polygon points="{" ".join(f"{x},{y}" for x, y in pc["pts"])}"/></clipPath>' for i, pc in enumerate(shell["pieces"]))
-    pieces = "".join(f'<g class="pc" data-cx="{pc["c"][0]}" data-cy="{pc["c"][1]}"><g clip-path="url(#pc{i})"><image href="{href("assets/anim/egg.webp", root)}" x="{bx}" y="{by}" width="{bw}" height="{bh}"/></g>'
-                     f'<polygon class="crack" pathLength="1" points="{" ".join(f"{x},{y}" for x, y in pc["pts"])}"/></g>' for i, pc in enumerate(shell["pieces"]))
+    nframes = len(glob.glob(os.path.join(ROOT, "assets/anim/frames/*.jpg")))
     colors_row = "".join(f'<figure class="cl rv rv-d{i % 4}"><img src="{href(f"assets/hero/negg-{c}.webp", root)}" alt="The Negg in {c}" loading="lazy"><figcaption>{c.title()}</figcaption></figure>'
                          for i, c in enumerate(["red", "yellow", "fuchsia", "green", "white", "black", "blue"]))
     body = f'''
@@ -337,17 +333,9 @@ def build_home():
 <div class="sc"><span class="eyebrow">Done</span><h2>Hello, Negg.</h2><p class="lede">A perfectly peeled hard-boiled egg. Negg® stands for <em>naked egg</em>.</p>
 <div class="btnrow"><button class="btn pri" type="button" data-add="{pid}">Buy · $17.95</button><a class="link" href="{href('blogs/how-to/how-to-use-the-negg.html', root)}">Watch the video {ICON['arrow']}</a></div></div>
 </div>
-<div class="rig-area"><div class="rig-in"><div class="rig">
-<div class="egg-glow"></div>
-<img class="l-body" src="{href('assets/anim/body.webp', root)}" alt="The Negg egg peeler with a hard-boiled egg inside" fetchpriority="high">
-<svg class="l-shell" viewBox="0 0 {shell['w']} {shell['h']}" aria-hidden="true">
-<defs>{clips}<radialGradient id="eggw" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f8f4ec"/><stop offset=".85" stop-color="#e9e0cf"/><stop offset="1" stop-color="#d8ccb6"/></radialGradient>
-<filter id="eggsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#5a4020" flood-opacity=".22"/></filter></defs>
-<g class="naked"><g filter="url(#eggsh)"><ellipse cx="{ex}" cy="{ey}" rx="{erx - 4}" ry="{ery - 4}" fill="url(#eggw)"/></g><ellipse cx="{ex - 52}" cy="{ey - 78}" rx="34" ry="58" fill="#fff" opacity=".8" transform="rotate(-18 {ex - 52} {ey - 78})"/></g>
-<g class="pieces">{pieces}</g>
-</svg>
-<img class="l-cap" src="{href('assets/anim/cap.webp', root)}" alt="">
-</div></div></div>
+<div class="film-area"><div class="film" data-frames="{nframes}" data-src="{href('assets/anim/frames/', root)}">
+<img src="{href('assets/anim/frames/001.jpg', root)}" alt="The Negg egg peeler with a hard-boiled egg inside" fetchpriority="high"><canvas width="720" height="720" aria-hidden="true"></canvas>
+</div></div>
 <span class="scroll-hint" aria-hidden="true"></span>
 </div>
 </section>
