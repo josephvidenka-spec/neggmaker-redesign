@@ -1,0 +1,33 @@
+# Netlify settings. The site is plain HTML, so there is no build step.
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Shopify-style addresses that are not separate pages here
+[[redirects]]
+  from = "/collections/:c/products/:p"
+  to = "/products/:p"
+  status = 301
+[[redirects]]
+  from = "/collections/all"
+  to = "/collections/all-products"
+  status = 301
+[[redirects]]
+  from = "/pages/contact"
+  to = "/pages/contact-us"
+  status = 301
+[[redirects]]
+  from = "/blogs/:b/tagged/*"
+  to = "/blogs/:b"
+  status = 301
+
+# Keep the build files off the public site
+[[redirects]]
+  from = "/src/*"
+  to = "/404.html"
+  status = 404
