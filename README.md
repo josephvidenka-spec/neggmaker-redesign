@@ -2,7 +2,7 @@
 
 A redesign of neggmaker.com with a clean, Apple-style look, built from the Negg's own products, photos, recipes and text.
 
-The home page has two scroll animations: the Negg drops in, then the seven colors fan out into a lineup. In a dark section, scrolling plays the peel: water, cap, shake, and a perfectly peeled egg.
+The home page opens with a scroll animation built from the Negg's own product photo: the Negg sits tilted with a hard-boiled egg inside. As you scroll it shakes, the shell cracks and breaks away, the cap pops off, the peeled egg rises out with the shell falling off, and the Negg falls off the screen, leaving the egg.
 
 ## Pages
 Every page keeps its Shopify address, so existing links and Google results keep working (most hosts serve `/products/x` from `products/x.html`).
@@ -30,5 +30,6 @@ Pages are generated. Change the sources in `src/`, then run:
 - `src/data.json`: products, recipes and page text gathered from the current store
 - `src/styles.css`, `src/app.js`: design, cart, product options, home page animations
 - `src/gather.py`: re-collects content and images from the live store
+- `src/make_layers.py`: cuts the red Negg photo into the animation layers in `assets/anim/` (cap, empty body, egg, shell pieces)
 
 Prices and products in `src/data.json` are a snapshot. To refresh them, download the store's pages again and run `src/gather.py`.

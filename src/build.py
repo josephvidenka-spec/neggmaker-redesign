@@ -303,10 +303,6 @@ def build_home():
     root = ""
     peeler = P["the-negg-the-worlds-greatest-boiled-egg-peeler"]
     pid = peeler["variants"][0]["id"]
-    # lineup order left to right; red is the hero in the middle
-    order = ["blue", "green", "yellow", "red", "fuchsia", "white", "black"]
-    lineup = "".join(f'<img src="{href(f"assets/hero/negg-{c}.webp", root)}" alt="{"The Negg egg peeler in red" if c == "red" else ""}" data-i="{i - 3}"'
-                     f'{" class=hero-negg" if c == "red" else ""}{" fetchpriority=high" if c == "red" else ""}>' for i, c in enumerate(order))
     flavors = [("deviled-egg-seasoning-mix-classic", "Classic", "classic", "The one that started it all."),
                ("negg-deviled-egg-seasonings-cajun", "Cajun", "cajun", "A little Louisiana heat."),
                ("negg®-deviled-egg-seasoning-curry", "Curry", "curry", "Warm, golden and fragrant."),
@@ -323,45 +319,44 @@ def build_home():
     best = ["the-negg-the-worlds-greatest-boiled-egg-peeler", "negg-two-pack", "the-negg-four-pack", "egg-peeler-and-seasoning-mix-sample",
             "negg-deviled-egg-master-kit", "deviled-egg-master-kit", "deviled-egg-master-kit-traveller-edition", "negg-deviled-egg-piping-kit"]
     deviled = next((a for a in recipes if "classic" in a["handle"]), recipes[0])
-    shells = "".join(f'<path class="shell" data-sx="{sx}" data-sy="{sy}" d="M0 0l{a} {b}l{c} {d}z"/>' for sx, sy, a, b, c, d in
-                     [(-1, -.6, 22, 6, -8, 16), (1, -.8, 18, -4, 4, 18), (-1.2, .3, 14, 10, -16, 6), (1.1, .4, 20, 8, -6, 14),
-                      (-.5, -1, 16, -2, -2, 16), (.6, -1.1, 12, 8, -14, 4), (-.9, .9, 18, 2, -6, 14), (.9, 1, 14, -6, 2, 16)])
+    shell = json.load(open(os.path.join(ROOT, "assets/anim/shell.json")))
+    ex, ey, erx, ery = shell["egg"]; bx, by, bw, bh = shell["eggbox"]
+    clips = "".join(f'<clipPath id="pc{i}"><polygon points="{" ".join(f"{x},{y}" for x, y in pc["pts"])}"/></clipPath>' for i, pc in enumerate(shell["pieces"]))
+    pieces = "".join(f'<g class="pc" data-cx="{pc["c"][0]}" data-cy="{pc["c"][1]}"><g clip-path="url(#pc{i})"><image href="{href("assets/anim/egg.webp", root)}" x="{bx}" y="{by}" width="{bw}" height="{bh}"/></g>'
+                     f'<polygon class="crack" pathLength="1" points="{" ".join(f"{x},{y}" for x, y in pc["pts"])}"/></g>' for i, pc in enumerate(shell["pieces"]))
+    colors_row = "".join(f'<figure class="cl rv rv-d{i % 4}"><img src="{href(f"assets/hero/negg-{c}.webp", root)}" alt="The Negg in {c}" loading="lazy"><figcaption>{c.title()}</figcaption></figure>'
+                         for i, c in enumerate(["red", "yellow", "fuchsia", "green", "white", "black", "blue"]))
     body = f'''
-<section class="intro" data-scene="intro">
-<div class="intro-stage">
-<div class="intro-copy">
-<span class="eyebrow">The Negg®</span>
-<h1>Peel an egg in seconds.</h1>
-<p class="lede">A little water. Snap on the cap. A few shakes. The world's #1 selling egg peeler.</p>
-<div class="btnrow"><button class="btn pri" type="button" data-add="{pid}">Buy · $17.95</button><a class="link" href="#peel">See how it works {ICON['arrow']}</a></div>
+<section class="shake" data-scene="shake" aria-label="The Negg peeling an egg">
+<div class="shake-stage">
+<div class="shake-copy">
+<div class="sc on"><span class="eyebrow">The Negg®</span><h1>Peel an egg in seconds.</h1><p class="lede">The world's #1 selling egg peeler. Scroll to see it work.</p>
+<div class="btnrow"><button class="btn pri" type="button" data-add="{pid}">Buy · $17.95</button><a class="link" href="#colors">Pick your color {ICON['arrow']}</a></div></div>
+<div class="sc"><span class="eyebrow">Step one</span><h2>Give it a few shakes.</h2><p class="lede">A little water, snap on the cap, and shake. About twelve times.</p></div>
+<div class="sc"><span class="eyebrow">Step two</span><h2>The shell lets go.</h2><p class="lede">Sharp at first, then a thud as the shell breaks away from the egg.</p></div>
+<div class="sc"><span class="eyebrow">Done</span><h2>Hello, Negg.</h2><p class="lede">A perfectly peeled hard-boiled egg. Negg® stands for <em>naked egg</em>.</p>
+<div class="btnrow"><button class="btn pri" type="button" data-add="{pid}">Buy · $17.95</button><a class="link" href="{href('blogs/how-to/how-to-use-the-negg.html', root)}">Watch the video {ICON['arrow']}</a></div></div>
 </div>
-<div class="lineup">{lineup}</div>
-<p class="intro-caption">Seven colors. <span>One perfect peel.</span></p>
+<div class="rig-area"><div class="rig-in"><div class="rig">
+<div class="egg-glow"></div>
+<img class="l-body" src="{href('assets/anim/body.webp', root)}" alt="The Negg egg peeler with a hard-boiled egg inside" fetchpriority="high">
+<svg class="l-shell" viewBox="0 0 {shell['w']} {shell['h']}" aria-hidden="true">
+<defs>{clips}<radialGradient id="eggw" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f8f4ec"/><stop offset=".85" stop-color="#e9e0cf"/><stop offset="1" stop-color="#d8ccb6"/></radialGradient>
+<filter id="eggsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#5a4020" flood-opacity=".22"/></filter></defs>
+<g class="naked"><g filter="url(#eggsh)"><ellipse cx="{ex}" cy="{ey}" rx="{erx - 4}" ry="{ery - 4}" fill="url(#eggw)"/></g><ellipse cx="{ex - 52}" cy="{ey - 78}" rx="34" ry="58" fill="#fff" opacity=".8" transform="rotate(-18 {ex - 52} {ey - 78})"/></g>
+<g class="pieces">{pieces}</g>
+</svg>
+<img class="l-cap" src="{href('assets/anim/cap.webp', root)}" alt="">
+</div></div></div>
 <span class="scroll-hint" aria-hidden="true"></span>
 </div>
 </section>
 
-<section class="peel" id="peel" data-scene="peel" aria-label="How the Negg works">
-<div class="peel-stage">
-<div class="peel-text">
-<div class="pt on"><span class="n">Step 1</span><h2>Add a little water.</h2><p>A quarter cup does the trick. Just fill the bottom cap to the rim and set in your hard-boiled egg.</p></div>
-<div class="pt"><span class="n">Step 2</span><h2>Snap on the cap.</h2><p>Press the top on until it clicks. The clear chamber lets you watch it work.</p></div>
-<div class="pt"><span class="n">Step 3</span><h2>Shake. Shake. Shake.</h2><p>Sharp at first, then a thud as the shell lets go. About twelve shakes.</p></div>
-<div class="pt"><span class="n">Done</span><h2>Hello, Negg.</h2><p>A perfectly peeled egg. Negg® stands for <em>naked egg</em>.</p></div>
-</div>
-<div class="peel-art">
-<div class="glow"></div>
-<img class="peel-negg" src="{href('assets/hero/negg-blue.webp', root)}" alt="" loading="lazy">
-<svg class="peel-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-<defs><radialGradient id="eggw" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f4efe6"/><stop offset="1" stop-color="#d9cfbe"/></radialGradient></defs>
-<g class="drops"><path class="drop" d="M0-14C5-5 8 0 8 4a8 8 0 0 1-16 0c0-4 3-9 8-18z"/><path class="drop" d="M0-14C5-5 8 0 8 4a8 8 0 0 1-16 0c0-4 3-9 8-18z"/><path class="drop" d="M0-14C5-5 8 0 8 4a8 8 0 0 1-16 0c0-4 3-9 8-18z"/></g>
-<g class="shells">{shells}</g>
-<g class="naked"><ellipse cx="0" cy="0" rx="62" ry="80" fill="url(#eggw)"/><ellipse cx="-20" cy="-32" rx="13" ry="22" fill="#fff" opacity=".85"/></g>
-</svg>
-</div>
-<div class="peel-progress" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
-</div>
-</section>
+<section class="colors" id="colors"><div class="wrap">
+<div class="big-head rv"><h2>Seven colors.<br>One perfect peel.</h2><p class="lede">Made in the USA. Dishwasher safe. $17.95.</p></div>
+<div class="color-row">{colors_row}</div>
+<div class="btnrow center"><a class="btn pri" href="{href('products/the-negg-the-worlds-greatest-boiled-egg-peeler.html', root)}">Choose your color</a></div>
+</div></section>
 
 <section class="bento-sec"><div class="wrap">
 <div class="big-head rv"><h2>Small gadget.<br>Big deal.</h2><p class="lede">Invented in Connecticut by people who were tired of picking shell off their eggs.</p></div>

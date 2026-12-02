@@ -78,80 +78,76 @@
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: .05, rootMargin: "0px 0px -5% 0px" });
   $$(".rv").forEach(el => io.observe(el));
 
-  /* ---------- home: scroll scenes ---------- */
-  const progress = el => { const r = el.getBoundingClientRect(); const span = el.offsetHeight - innerHeight; return clamp(-r.top / Math.max(1, span)); };
-  const intro = $("[data-scene=intro]"), peel = $("[data-scene=peel]");
-  const lineImgs = intro ? $$(".lineup img", intro) : [];
-  function drawIntro() {
-    const p = progress(intro);
-    const a = ease(clamp((p - .04) / .56));
-    const stage = $(".lineup", intro);
-    const w = stage.clientWidth, h = stage.clientHeight;
-    const imgW = (lineImgs[3].naturalWidth / lineImgs[3].naturalHeight || .84) * h * .78;
-    const ov = w < 700 ? .42 : .98;                                 // phones overlap the peelers so they stay big
-    const target = Math.min(.55, (w * .96) / (imgW * (1 + 6 * ov))); // scale where all seven fit side by side
-    const gap = imgW * target * ov;
-    const lift = -a * h * (w < 700 ? .2 : .17);
-    lineImgs.forEach(img => {
-      const i = +img.dataset.i;
-      const hero = i === 0;
-      const s = hero ? 1 - (1 - target) * a : target * (.75 + .25 * a);
-      const x = i * gap * a;
-      img.style.transform = `translateX(-50%) translate(${x}px, ${lift}px) scale(${s})`;
-      img.style.opacity = hero ? 1 : clamp(a * 2.2);
-      img.style.zIndex = 7 - Math.abs(i);
-    });
-    $(".intro-copy", intro).style.transform = `translateY(${-a * 30}px)`;
-    $(".intro-caption", intro).style.opacity = clamp((p - .55) / .15);
-    $(".scroll-hint", intro).style.opacity = 1 - clamp(p * 12);
-  }
-  const P = peel && {
-    negg: $(".peel-negg", peel), texts: $$(".pt", peel), dots: $$(".peel-progress i", peel), glow: $(".glow", peel),
-    drops: $$(".drop", peel), shells: $$(".shell", peel), naked: $(".naked", peel), step: -1
-  };
-  function drawPeel() {
-    const p = progress(peel);
-    const step = p < .24 ? 0 : p < .48 ? 1 : p < .76 ? 2 : 3;
-    if (step !== P.step) { P.step = step; P.texts.forEach((t, i) => t.classList.toggle("on", i === step)); P.dots.forEach((d, i) => d.classList.toggle("on", i === step)); }
-    // 1: water drops fall into the Negg
-    const q1 = clamp(p / .24);
-    P.drops.forEach((d, i) => {
-      const t = (q1 * 2.4 + i / 3) % 1;
-      const on = p < .26;
-      d.setAttribute("transform", `translate(${200 + (i - 1) * 22} ${70 + t * 120})`);
-      d.style.opacity = on ? Math.sin(t * Math.PI) : 0;
-    });
-    // 2: cap snaps down; 3: shake; 4: Negg slides away and the naked egg rises
-    const q2 = clamp((p - .24) / .24), q3 = clamp((p - .48) / .28), q4 = clamp((p - .76) / .2);
-    const snap = step === 1 ? Math.sin(q2 * Math.PI * 3) * (1 - q2) : 0;
-    const env = Math.sin(q3 * Math.PI);
-    const ang = reduce ? 0 : Math.sin(q3 * Math.PI * 16) * 16 * env;
-    const dx = reduce ? 0 : Math.sin(q3 * Math.PI * 16 + 1) * 16 * env;
-    const out = ease(q4);
-    const away = P.negg.parentElement.clientWidth * (innerWidth < 900 ? .75 : .45);
-    P.negg.style.transform = `translate(${dx - out * away}px, ${snap * 10}px) rotate(${ang - out * 10}deg) scale(${1 - snap * .03 - out * .15}, ${1 - snap * .06 - out * .15})`;
-    P.negg.style.opacity = 1 - out;
-    // shell pieces fly out while shaking and drift during the reveal
-    const f = clamp((q3 - .25) / .75) + q4 * .4;
-    P.shells.forEach((s, i) => {
-      const r = 70 + f * 110 + (i % 3) * 10;
-      s.setAttribute("transform", `translate(${200 + +s.dataset.sx * r} ${205 + +s.dataset.sy * r}) rotate(${f * 220 * (i % 2 ? 1 : -1)})`);
-      s.style.opacity = q3 > .25 ? clamp(1.4 - q4 * 1.4) : 0;
-    });
-    const k = ease(q4);
-    P.naked.setAttribute("transform", `translate(${200 + k * (innerWidth < 900 ? 0 : 30)} ${215 - k * 15}) scale(${.35 + .65 * k})`);
-    P.naked.style.opacity = k;
-    P.glow.style.opacity = .3 + k * .7;
-  }
-  const head = $(".head");
-  function headTone() { if (!peel) return; const r = peel.getBoundingClientRect(); head.classList.toggle("dark", r.top < 56 && r.bottom > 56); }
-  let ticking = false;
-  function frame() { ticking = false; if (intro) drawIntro(); if (peel) { drawPeel(); headTone(); } }
-  if (intro || peel) {
-    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  /* ---------- home: the shake scene ----------
+     Scroll progress p (0 to 1) through the tall section drives every layer:
+     tilt and shake, cracks, shell loosening, cap popping off, egg rising, shell falling, Negg falling away. */
+  const scene = $("[data-scene=shake]");
+  if (scene) {
+    const rig = $(".rig", scene), body = $(".l-body", scene), cap = $(".l-cap", scene), glow = $(".egg-glow", scene);
+    const naked = $(".naked", scene), steps = $$(".sc", scene), hint = $(".scroll-hint", scene);
+    const pcs = $$(".pc", scene).map((g, i) => ({ g, crack: g.querySelector(".crack"), cx: +g.dataset.cx, cy: +g.dataset.cy, i,
+      spin: (i % 2 ? 1 : -1) * (260 + (i * 37) % 200), drift: ((i * 53) % 7 - 3) * 18, delay: (i * 7 % 13) / 13 }));
+    const EX = 294, EY = 469;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+    let step = 0;
+    function draw() {
+      const r = scene.getBoundingClientRect();
+      const p = clamp(-r.top / Math.max(1, scene.offsetHeight - innerHeight));
+      const k = p < .07 ? 0 : p < .38 ? 1 : p < .62 ? 2 : 3;
+      if (k !== step) { step = k; steps.forEach((el, i) => el.classList.toggle("on", i === k)); }
+      hint.style.opacity = 1 - clamp(p * 14);
+
+      // tilt and shake: starts tilted, shakes harder then settles, then stands up straight
+      const s = clamp((p - .05) / .4);
+      const env = Math.pow(Math.sin(s * Math.PI), .7);
+      const osc = Math.sin(s * Math.PI * 22), osc2 = Math.sin(s * Math.PI * 22 + 1.3);
+      const upright = easeOut(clamp((p - .44) / .08));
+      const amp = reduce ? .25 : 1;
+      rig.style.transform = `translate(${osc2 * 16 * env * amp}px, ${-Math.abs(osc) * 12 * env * amp}px) rotate(${-16 * (1 - upright) + osc * 13 * env * amp}deg)`;
+
+      // cracks spread across the shell while shaking, then the shell loosens and shows white between pieces
+      const c = clamp((p - .1) / .24);
+      const loose = easeOut(clamp((p - .3) / .14));
+      // the cap pops off and tumbles away up and to the right
+      const cq = clamp((p - .48) / .2), cqe = easeOut(cq);
+      cap.style.transform = `translate(${cqe * 260}%, ${-Math.sin(cq * Math.PI) * 45 + cq * cq * 90}%) rotate(${cqe * 140}deg)`;
+      // the peeled egg rises out of the top, then settles in the middle
+      const RISE = 330;
+      const rise = easeOut(clamp((p - .54) / .14));
+      const settle = easeOut(clamp((p - .72) / .18));
+      const ey = lerp(-rise * RISE, -40, settle), ex = lerp(0, 53, settle), es = 1 + .22 * settle;
+      naked.setAttribute("transform", `translate(${EX + ex} ${EY + ey}) scale(${es}) translate(${-EX} ${-EY})`);
+      glow.style.opacity = settle;
+      // the Negg falls off the bottom of the screen
+      const f = clamp((p - .6) / .2);
+      body.style.transform = `translate(${f * 18}%, ${f * f * 160}%) rotate(${f * 28}deg)`;
+      body.style.opacity = f > .95 ? 0 : 1;
+
+      pcs.forEach(pc => {
+        const dx = pc.cx - EX, dy = pc.cy - EY, len = Math.hypot(dx, dy) || 1;
+        pc.crack.style.strokeDashoffset = 1 - clamp(c * 1.5 - pc.delay * .5);
+        // ride up with the egg, then let go and fall
+        const rel = .58 + pc.delay * .06;
+        const t = clamp((p - rel) / .22);
+        const lift = loose * 7;
+        let x = dx / len * lift, y = dy / len * lift;
+        if (t > 0) {
+          const yAtRelease = -easeOut(clamp((rel - .54) / .14)) * RISE;
+          x += (dx / len) * 160 * t + pc.drift * t;
+          y += yAtRelease - 120 * t + 2600 * t * t;
+        } else {
+          y += -rise * RISE;
+        }
+        const rot = (pc.i % 2 ? 4 : -4) * loose + pc.spin * t;
+        pc.g.setAttribute("transform", `translate(${x} ${y}) rotate(${rot} ${pc.cx} ${pc.cy})`);
+        pc.crack.style.opacity = t > 0 ? 0 : .85;
+      });
+    }
+    let ticking = false;
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; draw(); }); } };
     addEventListener("scroll", req, { passive: true }); addEventListener("resize", req);
-    lineImgs.forEach(i => i.complete || i.addEventListener("load", req));
-    frame();
+    draw();
   }
   $$("[data-rail]").forEach(b => b.addEventListener("click", () => { const r = b.closest(".wrap").querySelector(".rail"); r.scrollBy({ left: +b.dataset.rail * r.clientWidth * .8, behavior: "smooth" }); }));
 

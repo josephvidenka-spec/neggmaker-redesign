@@ -91,53 +91,44 @@ p { margin: 0 0 1em; }
 .menu-btn { display: none; }
 .menu-btn svg + svg, .menu-btn[aria-expanded="true"] svg:first-child { display: none; }
 .menu-btn[aria-expanded="true"] svg + svg { display: block; }
-.head { transition: background .35s, border-color .35s, color .35s; }
-.head.dark { background: rgba(22, 22, 23, .8); border-bottom-color: rgba(255,255,255,.08); color: #f5f5f7; }
-.head.dark .nav > a, .head.dark .drop > a { color: #d2d2d7; }
-.head.dark .nav > a:hover, .head.dark .drop > a:hover { color: #fff; }
-.head.dark .logo small, .head.dark .drop-btn { color: #a1a1a6; }
-.head.dark .icon-btn:hover { background: rgba(255,255,255,.08); }
 
-/* ============ HOME: scroll scenes ============ */
-/* Scene 1: intro. The Negg drops in, then scroll shrinks it and fans out the seven colors. */
-.intro { position: relative; height: 260vh; background: var(--bg); }
-.intro-stage { position: sticky; top: 56px; height: calc(100vh - 56px); height: calc(100svh - 56px); overflow: hidden; display: flex; flex-direction: column; align-items: center; }
-.intro-copy { text-align: center; padding-top: clamp(28px, 6vh, 70px); position: relative; z-index: 2; }
-.intro-copy .eyebrow { font-size: 1.3rem; color: var(--ink); font-weight: 600; }
-.intro-copy h1 { font-size: clamp(2.8rem, 8vw, 6.4rem); margin: 0 0 14px; background: linear-gradient(180deg, #1d1d1f 30%, #5b5b60); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.intro-copy .lede { margin: 0 auto 22px; text-align: center; }
-.intro-copy .btnrow { justify-content: center; }
-.intro-copy > * { opacity: 0; transform: translateY(18px); animation: rise .9s var(--ease) forwards; }
-.intro-copy > :nth-child(2) { animation-delay: .12s; } .intro-copy > :nth-child(3) { animation-delay: .24s; } .intro-copy > :nth-child(4) { animation-delay: .36s; }
+
+/* ============ HOME: the shake scene ============ */
+/* The Negg sits tilted with an egg inside. Scrolling shakes it, the shell cracks and breaks away,
+   the cap pops off, the peeled egg rises out and the Negg falls off the screen. */
+.shake { position: relative; height: 520vh; background: radial-gradient(120% 80% at 50% 70%, #ffffff 0%, #f5f5f7 70%); }
+.shake-stage { position: sticky; top: 56px; height: calc(100vh - 56px); height: calc(100svh - 56px); overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+.shake-copy { position: relative; width: 100%; max-width: 900px; height: clamp(220px, 32vh, 300px); margin-top: clamp(20px, 5vh, 56px); text-align: center; z-index: 3; padding: 0 22px; }
+.sc { position: absolute; inset: 0 22px; display: flex; flex-direction: column; align-items: center; opacity: 0; transform: translateY(24px); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
+.sc.on { opacity: 1; transform: none; pointer-events: auto; }
+.sc .eyebrow { font-size: 1.15rem; color: var(--red); }
+.sc h1, .sc h2 { font-size: clamp(2.6rem, 7vw, 5.6rem); margin: 0 0 12px; }
+.sc .lede { margin: 0 auto 18px; text-align: center; }
+.sc .btnrow { justify-content: center; }
+.shake-copy .sc:first-child > * { opacity: 0; transform: translateY(18px); animation: rise .9s var(--ease) forwards; }
+.shake-copy .sc:first-child > :nth-child(2) { animation-delay: .1s; } .shake-copy .sc:first-child > :nth-child(3) { animation-delay: .2s; } .shake-copy .sc:first-child > :nth-child(4) { animation-delay: .3s; }
 @keyframes rise { to { opacity: 1; transform: none; } }
-.lineup { position: relative; flex: 1; width: 100%; max-width: 1200px; }
-.lineup img { position: absolute; left: 50%; bottom: 4%; height: 78%; width: auto; max-width: none; transform-origin: 50% 100%; will-change: transform; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .18)); }
-.lineup img.hero-negg { z-index: 7; animation: drop-in 1.3s cubic-bezier(.3, 1.35, .5, 1) .2s both; }
-@keyframes drop-in { from { translate: 0 -60vh; rotate: -12deg; } 70% { rotate: 3deg; } to { translate: 0 0; rotate: 0deg; } }
-.intro-caption { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; font-size: clamp(1.2rem, 2.2vw, 1.7rem); font-weight: 600; opacity: 0; z-index: 8; }
-.intro-caption span { color: var(--muted); }
+.rig-area { position: relative; flex: 1; width: 100%; display: grid; place-items: center; }
+.rig-in { height: min(80%, 54vh); margin-top: 2vh; aspect-ratio: 695 / 859; animation: drop-in 1.2s cubic-bezier(.3, 1.3, .5, 1) .15s both; }
+@keyframes drop-in { from { transform: translateY(-70vh) rotate(-30deg); opacity: 0; } 30% { opacity: 1; } }
+.rig { position: relative; width: 100%; height: 100%; transform: rotate(-16deg); transform-origin: 50% 70%; will-change: transform; }
+.rig > img, .l-shell { position: absolute; inset: 0; width: 100%; height: 100%; }
+.l-body, .l-cap { will-change: transform; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .16)); }
+.l-shell { overflow: visible; }
+.l-shell .crack { fill: none; stroke: #4a2c18; stroke-width: 2.6; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .85; }
+.egg-glow { position: absolute; left: 8%; right: 8%; top: 12%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 196, 0, .45), rgba(255, 196, 0, 0) 62%); opacity: 0; }
 .scroll-hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: 26px; height: 40px; border: 2px solid #c7c7cc; border-radius: 14px; z-index: 9; }
 .scroll-hint::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; background: #c7c7cc; border-radius: 2px; animation: hint 1.6s infinite; }
 @keyframes hint { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
 
-/* Scene 2: the peel, on black */
-.peel { position: relative; height: 420vh; background: var(--dark); color: #f5f5f7; }
-.peel-stage { position: sticky; top: 56px; height: calc(100vh - 56px); height: calc(100svh - 56px); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: var(--wrap); margin: 0 auto; padding: 0 22px; }
-.peel-text { position: relative; height: 260px; }
-.peel-text .pt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(30px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
-.peel-text .pt.on { opacity: 1; transform: none; }
-.pt .n { font-size: 1rem; font-weight: 600; color: var(--yolk); margin-bottom: 10px; }
-.pt h2 { font-size: clamp(2.6rem, 6vw, 5rem); margin: 0 0 14px; }
-.pt p { color: #a1a1a6; font-size: clamp(1.05rem, 1.6vw, 1.3rem); max-width: 30ch; font-weight: 500; margin: 0; }
-.peel-art { position: relative; height: 100%; display: grid; place-items: center; }
-.peel-art .glow { position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 184, 0, .35), rgba(255, 184, 0, 0) 65%); opacity: .3; }
-.peel-negg { position: absolute; height: 64%; width: auto; max-width: none; left: 50%; top: 50%; translate: -50% -50%; transform-origin: 50% 60%; will-change: transform; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .6)); }
-.peel-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.peel-svg .drop { fill: #6cc4ff; }
-.peel-svg .shell { fill: #c98a5b; stroke: #a66b40; stroke-width: 1; }
-.peel-progress { position: absolute; left: 22px; bottom: 30px; display: flex; gap: 8px; }
-.peel-progress i { width: 8px; height: 8px; border-radius: 4px; background: #424245; transition: width .3s, background .3s; }
-.peel-progress i.on { width: 28px; background: #f5f5f7; }
+/* seven colors */
+.colors { padding: 110px 0 40px; }
+.color-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin: 10px 0 40px; }
+.cl { margin: 0; text-align: center; }
+.cl img { width: 100%; height: auto; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .14)); transition: transform .5s var(--ease); }
+.cl:hover img { transform: translateY(-10px) rotate(-6deg); }
+.cl figcaption { margin-top: 12px; font-weight: 500; color: var(--muted); font-size: .95rem; }
+.btnrow.center { justify-content: center; }
 
 /* bento tiles */
 .bento-sec { padding: 120px 0 60px; }
@@ -489,12 +480,6 @@ body.lock { overflow: hidden; }
   .drop-menu a { font-size: 1.05rem; padding: 8px 0; color: var(--ink-2); }
   .head.menu-open { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
   .head.menu-open .menu-btn, .head.menu-open .logo { position: relative; z-index: 66; }
-  .peel-stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; }
-  .peel-text { height: 210px; margin-top: 30px; text-align: center; }
-  .peel-text .pt { align-items: center; }
-  .pt p { margin: 0 auto; }
-  .peel-negg { height: 58%; }
-  .peel-progress { left: 50%; transform: translateX(-50%); }
   .pdp-in, .two, .cart-page, .story-in { grid-template-columns: 1fr; }
   .story-img img { min-height: 0; max-height: 420px; }
   .quote-row { grid-template-columns: 1fr; }
@@ -508,9 +493,12 @@ body.lock { overflow: hidden; }
   body { font-size: 16px; }
   .wrap { padding: 0 16px; }
   .sec { padding: 64px 0; }
-  .intro { height: 220vh; }
-  .lineup img { height: 62%; bottom: 10%; }
-  .intro-caption { bottom: 4%; }
+  .shake { height: 440vh; }
+  .shake-copy { height: 220px; margin-top: 18px; }
+  .sc h1, .sc h2 { font-size: 2.5rem; }
+  .rig-in { height: min(78%, 42vh); margin-top: 4vh; }
+  .color-row { grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
+  .colors { padding: 70px 0 20px; }
   .grid, .agrid, .agrid.three { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .card h3 { font-size: .9rem; padding: 12px 12px 2px; }
   .card-foot { padding: 4px 12px 14px; gap: 6px; }
@@ -542,5 +530,5 @@ body.lock { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .rv, .intro-copy > * { opacity: 1; transform: none; }
+  .rv, .shake-copy .sc:first-child > * { opacity: 1; transform: none; }
 }
