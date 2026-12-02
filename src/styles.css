@@ -85,6 +85,7 @@ p { margin: 0 0 1em; }
 .drop-menu a:hover { background: var(--bg-2); }
 .drop:hover .drop-menu, .drop.open .drop-menu, .drop:focus-within .drop-menu { display: flex; }
 .cart-btn .count { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 700; display: grid; place-items: center; padding: 0 5px; letter-spacing: 0; }
+.cart-btn .count[hidden] { display: none; }
 .cart-btn.bump { animation: bump .45s; }
 @keyframes bump { 30% { transform: scale(1.2); } 60% { transform: scale(.94); } }
 .menu-btn { display: none; }
