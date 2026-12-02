@@ -542,7 +542,7 @@ def press_items():
     for part in parts:
         t = html.unescape(plain(part))
         if not t or t in ("-", "–"): continue
-        link = re.search(r'href="([^"]+)"', part)
+        link = re.search(r'href="([^"]+)"', html.unescape(html.unescape(part)))
         if items and (re.fullmatch(r"\(?[A-Z][a-z]+ \d{0,2},? ?\d{4}\)?\.?", t) or not items[-1]["done"]):
             items[-1]["text"] += " " + t
             if link and not items[-1]["link"]: items[-1]["link"] = link.group(1)
