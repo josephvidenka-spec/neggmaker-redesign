@@ -2,7 +2,7 @@
 
 A redesign of neggmaker.com with a clean, Apple-style look, built from the Negg's own products, photos, recipes and text.
 
-The home page opens with a scroll-scrubbed film made in Higgsfield (Seedance 2.5, image-to-video from the red Negg photo): held slanted, the Negg shakes up and down with the egg bouncing and water splashing inside, the shell cracks and breaks away, the cap pops off, the peeled egg rises out while the shell falls, and the Negg straightens as the cap comes off and then falls off the screen, leaving the egg. The source clip is `media/negg-peel.mp4`.
+The home page opens with a scroll-scrubbed film made in Higgsfield (Seedance 2.5, image-to-video from the red Negg photo): the Negg shakes up and down with the egg bouncing and water splashing inside, the shell cracks and breaks away, the cap pops off, the peeled egg rises out while the shell falls, and the Negg falls off the screen, leaving the egg. The source clip is `media/negg-peel.mp4`.
 
 ## Pages
 Every page keeps its Shopify address, so existing links and Google results keep working (most hosts serve `/products/x` from `products/x.html`).

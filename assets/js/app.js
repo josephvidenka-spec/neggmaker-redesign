@@ -80,8 +80,7 @@
 
   /* ---------- home: the shake scene ----------
      Scroll progress p (0 to 1) through the tall section scrubs the film frame by frame (frames from the Higgsfield
-     clip, made by src/make_frames.py) and switches the captions: shake, shell lets go, hello Negg.
-     The film is held slanted while it shakes and turns upright as the cap comes off. */
+     clip, made by src/make_frames.py) and switches the captions: shake, shell lets go, hello Negg. */
   const scene = $("[data-scene=shake]");
   if (scene) {
     const film = $(".film", scene), cv = $("canvas", film), ctx = cv.getContext("2d"), poster = $("img", film);
@@ -89,7 +88,6 @@
     const n = +film.dataset.frames, base = film.dataset.src, imgs = new Array(n);
     const END = .9;                 // the film finishes at 90% of the scroll, then holds on the peeled egg
     const CAPS = [.06, .44, .66];   // caption changes: intro, shaking, shell coming off, done
-    const TILT = -18, STRAIGHT = [.5, .62];  // held slanted while it shakes, straightens out as the cap comes off
     let step = 0, last = -1, loaded = false;
     function load() {
       if (loaded) return; loaded = true;
@@ -112,8 +110,6 @@
       if (k !== step) { step = k; steps.forEach((el, i) => el.classList.toggle("on", i === k)); }
       hint.style.opacity = 1 - clamp(p * 14);
       if (n) show(Math.round(clamp(p / END) * (n - 1)));
-      const st = clamp((p - STRAIGHT[0]) / (STRAIGHT[1] - STRAIGHT[0])), ease = st * st * (3 - 2 * st);
-      film.style.setProperty("--tilt", `${(TILT * (1 - ease)).toFixed(2)}deg`);
     }
     let ticking = false;
     function req() { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; draw(); }); } }
