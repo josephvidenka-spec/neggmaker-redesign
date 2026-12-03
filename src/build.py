@@ -362,7 +362,7 @@ def build_home():
 <section class="bento-sec"><div class="wrap">
 <div class="big-head rv"><h2>Small gadget.<br>Big deal.</h2><p class="lede">Invented in Connecticut by people who were tired of picking shell off their eggs.</p></div>
 <div class="bento">
-<div class="tile w4 h2 dark rv"><img class="ti" src="{href('assets/hero/negg-black.webp', root)}" alt="" loading="lazy"><div class="k">95%</div><p class="t">of eggs peel perfectly.<br><span>The rest roll right out with a nudge.</span></p></div>
+<div class="tile w4 h2 dark rv"><img class="flat" src="{href('assets/studio/negg-black-dark.webp', root)}" alt="" loading="lazy"><div class="k">95%</div><p class="t">of eggs peel perfectly.<br><span>The rest roll right out with a nudge.</span></p></div>
 <div class="tile w2 rv rv-d1"><div class="k">¼ cup</div><p class="t">of water. <span>That's all it takes.</span></p></div>
 <div class="tile w2 yolk rv rv-d2"><div class="k" style="background:none;color:#1d1d1f">12</div><p class="t">shakes, give or take. <span>You'll hear the shell let go.</span></p></div>
 <div class="tile w3 rv"><div class="k">7</div><p class="t">colors. <span>Red, yellow, fuchsia, green, white, black and blue.</span></p></div>

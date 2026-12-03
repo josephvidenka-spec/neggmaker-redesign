@@ -4,7 +4,7 @@ A redesign of neggmaker.com with a clean, Apple-style look, built from the Negg'
 
 The home page opens with a scroll-scrubbed film made in Higgsfield (Seedance 2.5, image-to-video from the red Negg photo): the Negg shakes up and down with the egg bouncing and water splashing inside, the shell cracks and breaks away, the cap pops off, the peeled egg rises out while the shell falls, and the Negg falls off the screen, leaving the egg. The source clip is `media/negg-peel.mp4`.
 
-In the colors row, hovering a color (tapping it on a phone) plays its own Higgsfield clip with an ease-in-out: the cap swings open and the peeled egg rises out. Moving away plays it back closed. The clips are in `media/hover/`.
+In the colors row, each color is a studio shot made in Higgsfield (GPT Image 2.6 from the store photo, on a light gray sweep). Hovering a color (tapping it on a phone) plays its own Higgsfield clip made from that shot with an ease-in-out: the cap swings open and the peeled egg rises out. Moving away plays it back closed. The clips are in `media/hover/`.
 
 ## Pages
 Every page keeps its Shopify address, so existing links and Google results keep working (most hosts serve `/products/x` from `products/x.html`).
@@ -33,6 +33,6 @@ Pages are generated. Change the sources in `src/`, then run:
 - `src/styles.css`, `src/app.js`: design, cart, product options, home page animations
 - `src/gather.py`: re-collects content and images from the live store
 - `src/make_frames.py`: turns `media/negg-peel.mp4` into the 121 scroll frames in `assets/anim/frames/`, flattening the clip's gray vignette to the page's #f5f5f7 so it has no visible edge. Run `src/build.py` afterwards.
-- `src/make_hover.py`: turns the seven clips in `media/hover/` into one frame sheet per color in `assets/anim/hover/` (plus `assets/anim/hover.json`), with a white backdrop to match the colors row. Run `src/build.py` afterwards.
+- `src/make_hover.py`: turns the seven clips in `media/hover/` into one frame sheet per color in `assets/anim/hover/` (plus `assets/anim/hover.json`), with each clip's gray backdrop matched to the same light gray, colors otherwise as shot. Run `src/build.py` afterwards.
 
 Prices and products in `src/data.json` are a snapshot. To refresh them, download the store's pages again and run `src/gather.py`.

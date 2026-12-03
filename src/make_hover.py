@@ -1,4 +1,4 @@
-"""Turns the seven Higgsfield hover clips (media/hover/<color>.mp4: the cap swings open and a peeled egg rises)
+"""Turns the seven Higgsfield hover clips (media/hover/<color>.mp4: the cap swings open and the egg rises out)
 into one frame sheet per color for the colors row on the home page.
 
     python3 src/make_hover.py            # all colors
@@ -6,7 +6,8 @@ into one frame sheet per color for the colors row on the home page.
 
 Writes assets/anim/hover/<color>.webp (frames in a grid, COLS across), <color>-0.webp (the first frame,
 shown until the sheet loads) and assets/anim/hover.json.
-Like make_frames.py, the clip's backdrop is flattened, here to white to match the colors section.
+The clips are studio shots (from Higgsfield stills on a light gray sweep) and are used as shot, except that each backdrop is matched to
+the same light gray (match_backdrop); the page shows each in a rounded card.
 Run src/build.py afterwards.
 """
 import json, os, subprocess, sys
@@ -18,13 +19,7 @@ SRC = f"{ROOT}/media/hover"
 OUT = f"{ROOT}/assets/anim/hover"
 COLORS = ["red", "yellow", "fuchsia", "green", "white", "black", "blue"]
 FPS, W, H, COLS = 15, 300, 400, 8
-BG = np.array([255, 255, 255], float)
-
-
-def basis(w, h):
-    y, x = np.mgrid[0:h, 0:w]
-    x = x / (w - 1) * 2 - 1; y = y / (h - 1) * 2 - 1
-    return np.stack([(x ** i * y ** j).ravel() for i in range(5) for j in range(5 - i)], 1)
+BACKDROP = np.array([228, 228, 230], float)   # .neg background in styles.css
 
 
 def frames(color):
@@ -33,29 +28,17 @@ def frames(color):
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3).astype(float)
 
 
-def flatten(fr):
-    """Fit the backdrop (low-saturation pixels that agree with a smooth surface) on the first and last frames,
-    divide it out, and snap what is left of it to exactly BG."""
-    A = basis(W, H)
-    model = np.zeros((H * W, 3))
-    samples = [fr[0], fr[-1]]
-    for c in range(3):
-        ok = np.concatenate([((im.max(2) - im.min(2)) < 10).ravel() for im in samples])
-        v = np.concatenate([im[..., c].ravel() for im in samples]); AA = np.concatenate([A, A])
-        for _ in range(4):
-            coef, *_ = np.linalg.lstsq(AA[ok][::3], v[ok][::3], rcond=None)
-            ok = ok & (np.abs(AA @ coef - v) < 5)
-        model[:, c] = A @ coef
-    gain = BG / model.reshape(H, W, 3)
-    out = fr * gain
-    d = np.abs(out - BG).max(3, keepdims=True)
-    out = BG + (out - BG) * np.clip((d - 5) / 9, 0, 1)
-    # fade the tile's edges and corners into the page so no square shows
-    y, x = np.mgrid[0:H, 0:W]
-    r = np.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2))[..., None]
-    edge = np.clip((1 - r) / .22, 0, 1); edge = edge * edge * (3 - 2 * edge)
-    out = BG + (out - BG) * edge
-    return np.clip(out, 0, 255).astype(np.uint8)
+def match_backdrop(fr):
+    """The clips' gray sweeps differ a little (yellow is darker). Shift only pixels close to each frame's
+    backdrop gray onto BACKDROP, fading out over the next 25 levels, so the cards match side by side
+    while the plastic, the egg and real shadows keep their color."""
+    out = np.empty_like(fr, np.uint8)
+    for i, f in enumerate(fr):
+        border = np.concatenate([f[:6].reshape(-1, 3), f[:, :4].reshape(-1, 3), f[:, -4:].reshape(-1, 3)])
+        bg = np.median(border, 0)
+        w = np.clip(1 - (np.abs(f - bg).max(2, keepdims=True) - 10) / 25, 0, 1)
+        out[i] = np.clip(f + (BACKDROP - bg) * w, 0, 255).astype(np.uint8)
+    return out
 
 
 def main():
@@ -65,9 +48,9 @@ def main():
     for color in (sys.argv[1:] or COLORS):
         if not os.path.exists(f"{SRC}/{color}.mp4"):
             print("no clip for", color); continue
-        fr = flatten(frames(color))
+        fr = match_backdrop(frames(color))   # otherwise kept as shot; each color sits in a card showing its studio backdrop
         n = len(fr); rows = -(-n // COLS)
-        sheet = Image.new("RGB", (W * COLS, H * rows), tuple(BG.astype(int)))
+        sheet = Image.new("RGB", (W * COLS, H * rows), tuple(int(v) for v in fr[0][2, 2]))
         for i, f in enumerate(fr):
             sheet.paste(Image.fromarray(f), ((i % COLS) * W, (i // COLS) * H))
         sheet.save(f"{OUT}/{color}.webp", quality=78, method=6)
