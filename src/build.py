@@ -330,8 +330,8 @@ def build_home():
             return (f'<figure class="cl rv rv-d{i % 4}"><div class="neg"><img class="still" src="{href(f"assets/hero/negg-{c}.webp", root)}" alt="The Negg in {c}" loading="lazy"></div>'
                     f'<figcaption>{c.title()}</figcaption></figure>')
         h = hinfo[c]
-        return (f'<figure class="cl rv rv-d{i % 4}" tabindex="0" data-hover="{href(f"assets/anim/hover/{c}.webp", root)}" data-n="{h['n']}" data-cols="{h['cols']}">'
-                f'<div class="neg" style="aspect-ratio:{h['w']}/{h['h']}"><img src="{href(f"assets/anim/hover/{c}-0.webp", root)}" alt="The Negg in {c}" loading="lazy">'
+        return (f'<figure class="cl rv rv-d{i % 4}" tabindex="0" data-hover="{href(f"assets/anim/hover/{c}.webp", root)}?v={ver(f"assets/anim/hover/{c}.webp")}" data-n="{h['n']}" data-cols="{h['cols']}">'
+                f'<div class="neg" style="aspect-ratio:{h['w']}/{h['h']}"><img src="{href(f"assets/anim/hover/{c}-0.webp", root)}?v={ver(f"assets/anim/hover/{c}-0.webp")}" alt="The Negg in {c}" loading="lazy">'
                 f'<canvas width="{h['w']}" height="{h['h']}" aria-hidden="true"></canvas></div>'
                 f'<figcaption>{c.title()}</figcaption></figure>')
     colors_row = "".join(color_fig(i, c) for i, c in enumerate(["red", "yellow", "fuchsia", "green", "white", "black", "blue"]))
