@@ -134,7 +134,8 @@
     function load(it) {
       if (it.sheet) return;
       it.sheet = new Image(); it.sheet.decoding = "async"; it.sheet.src = it.fig.dataset.hover;
-      it.sheet.onload = () => { it.last = -1; draw(it); };
+      // hovered before the frames arrived: play the move now that they are here
+      it.sheet.onload = () => { it.last = -1; if (it.waiting) { it.waiting = false; go(it, it.to === 1); } else draw(it); };
     }
     function draw(it) {
       if (!it.sheet || !it.sheet.complete || !it.sheet.naturalWidth) return;
@@ -147,6 +148,7 @@
     function go(it, open) {
       load(it);
       it.fig.classList.toggle("open", open);
+      if (!it.sheet.complete || !it.sheet.naturalWidth) { it.to = open ? 1 : 0; it.waiting = true; return; }
       it.from = it.p; it.to = open ? 1 : 0; it.start = performance.now();
       // a partly open Negg takes only its share of the time to finish
       it.dur = (open ? OPEN : CLOSE) * Math.abs(it.to - it.from);

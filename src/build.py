@@ -5,6 +5,7 @@
 Pages keep Shopify's addresses (/products/..., /collections/..., /blogs/..., /pages/...)
 so existing links and search results keep working once the site is hosted.
 """
+import hashlib
 import glob, html, json, os, re, shutil
 from datetime import date
 from urllib.parse import quote
@@ -213,7 +214,7 @@ def frame(path, title, desc, body, active="", og_img="assets/hero/negg-red.webp"
 <link rel="icon" href="{href('assets/brand/negg-egg.png', root)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="{href('assets/css/styles.css', root)}">
+<link rel="stylesheet" href="{href('assets/css/styles.css', root)}?v={ver('assets/css/styles.css')}">
 {extra_head}</head>
 <body data-root="{root}" data-shop="{SHOP}">
 <a class="skip" href="#main">Skip to content</a>
@@ -264,8 +265,8 @@ def frame(path, title, desc, body, active="", og_img="assets/hero/negg-red.webp"
 <a class="btn ghost wide" href="{href('cart.html', root)}">View cart</a></div>
 </aside>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="{href('assets/js/catalog.js', root)}"></script>
-<script src="{href('assets/js/app.js', root)}"></script>
+<script src="{href('assets/js/catalog.js', root)}?v={ver('assets/js/catalog.js')}"></script>
+<script src="{href('assets/js/app.js', root)}?v={ver('assets/js/app.js')}"></script>
 </body>
 </html>
 '''
@@ -666,6 +667,14 @@ def build_catalog():
                             "i": v["image"] or (p["images"][0] if p["images"] else ""), "u": f"products/{p['handle']}.html", "a": v["available"]}
     os.makedirs(os.path.join(ROOT, "assets/js"), exist_ok=True)
     open(os.path.join(ROOT, "assets/js/catalog.js"), "w").write("window.CATALOG=" + json.dumps(cat, separators=(",", ":")) + ";\n")
+
+_vers = {}
+def ver(path):
+    """A short hash of a built file, added to its address so browsers fetch it again whenever it changes
+    (netlify.toml lets them cache /assets/ for a week)."""
+    if path not in _vers:
+        _vers[path] = hashlib.sha1(open(os.path.join(ROOT, path), "rb").read()).hexdigest()[:8]
+    return _vers[path]
 
 def build_sitemap():
     urls = "".join(f"<url><loc>{SITE}/{quote(p[:-5]) if p != 'index.html' else ''}</loc></url>" for p in PAGES if p not in ("404.html", "cart.html", "collections/all.html"))
