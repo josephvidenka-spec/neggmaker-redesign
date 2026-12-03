@@ -32,7 +32,7 @@ Pages are generated. Change the sources in `src/`, then run:
 - `src/data.json`: products, recipes and page text gathered from the current store
 - `src/styles.css`, `src/app.js`: design, cart, product options, home page animations
 - `src/gather.py`: re-collects content and images from the live store
-- `src/make_frames.py`: turns `media/negg-peel.mp4` into the 121 scroll frames in `assets/anim/frames/`, flattening the clip's gray vignette to the page's #f5f5f7 so it has no visible edge. Run `src/build.py` afterwards.
+- `src/make_frames.py`: turns `media/negg-peel.mp4` into the 121 film frames in `assets/anim/frames/`, flattening the clip's gray vignette to the page's #f5f5f7 so it has no visible edge. Run `src/build.py` afterwards.
 - `src/make_hover.py`: turns the seven clips in `media/hover/` into one frame sheet per color in `assets/anim/hover/` (plus `assets/anim/hover.json`), with each clip's gray backdrop matched to the same light gray, colors otherwise as shot. Run `src/build.py` afterwards.
 
 Prices and products in `src/data.json` are a snapshot. To refresh them, download the store's pages again and run `src/gather.py`.
