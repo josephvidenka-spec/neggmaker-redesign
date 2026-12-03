@@ -1,0 +1,11 @@
+// Cloudflare settings: the site is plain HTML, so this Worker only serves the files in this folder.
+// Cloudflare builds it from GitHub with `npx wrangler deploy`; .assetsignore keeps the build files private.
+{
+  "name": "neggmaker-redesign",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

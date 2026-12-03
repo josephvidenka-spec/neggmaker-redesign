@@ -1,0 +1,11 @@
+# Not part of the public site (read by Cloudflare when it uploads the files)
+.git
+.github
+src
+media
+node_modules
+README.md
+netlify.toml
+wrangler.jsonc
+.assetsignore
+*.py
