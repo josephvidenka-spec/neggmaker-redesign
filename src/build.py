@@ -339,7 +339,7 @@ def build_home():
 <section class="shake" data-scene="shake" aria-label="The Negg peeling an egg">
 <div class="shake-stage">
 <div class="shake-copy">
-<div class="sc on"><span class="eyebrow">The Negg®</span><h1>Peel an egg in seconds.</h1><p class="lede">The world's #1 selling egg peeler. Scroll to see it work.</p>
+<div class="sc on"><span class="eyebrow">The Negg®</span><h1>Peel an egg in seconds.</h1><p class="lede">The world's #1 selling egg peeler.</p>
 <div class="btnrow"><button class="btn pri" type="button" data-add="{pid}">Buy · $17.95</button><a class="link" href="#colors">Pick your color {ICON['arrow']}</a></div></div>
 <div class="sc"><span class="eyebrow">Step one</span><h2>Give it a few shakes.</h2><p class="lede">A little water, snap on the cap, and shake. About twelve times.</p></div>
 <div class="sc"><span class="eyebrow">Step two</span><h2>The shell lets go.</h2><p class="lede">Sharp at first, then a thud as the shell breaks away from the egg.</p></div>
@@ -349,7 +349,7 @@ def build_home():
 <div class="film-area"><div class="film" data-frames="{nframes}" data-src="{href('assets/anim/frames/', root)}">
 <img src="{href('assets/anim/frames/001.jpg', root)}" alt="The Negg egg peeler with a hard-boiled egg inside" fetchpriority="high"><canvas width="720" height="720" aria-hidden="true"></canvas>
 </div></div>
-<span class="scroll-hint" aria-hidden="true"></span>
+<button class="replay" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button>
 </div>
 </section>
 

@@ -2,7 +2,7 @@
 
 A redesign of neggmaker.com with a clean, Apple-style look, built from the Negg's own products, photos, recipes and text.
 
-The home page opens with a scroll-scrubbed film made in Higgsfield (Seedance 2.5, image-to-video from the red Negg photo): the Negg shakes up and down with the egg bouncing and water splashing inside, the shell cracks and breaks away, the cap pops off, the peeled egg rises out while the shell falls, and the Negg falls off the screen, leaving the egg. The source clip is `media/negg-peel.mp4`.
+The home page opens with a film made in Higgsfield that plays by itself when the page loads (with a Replay button at the end) (Seedance 2.5, image-to-video from the red Negg photo): the Negg shakes up and down with the egg bouncing and water splashing inside, the shell cracks and breaks away, the cap pops off, the peeled egg rises out while the shell falls, and the Negg falls off the screen, leaving the egg. The source clip is `media/negg-peel.mp4`.
 
 In the colors row, each color is a studio shot made in Higgsfield (GPT Image 2.6 from the store photo, on a light gray sweep). Hovering a color (tapping it on a phone) plays its own Higgsfield clip made from that shot with an ease-in-out: the cap swings open and the egg rises out. Moving away plays it back closed. The clips are in `media/hover/`.
 

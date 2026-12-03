@@ -94,11 +94,11 @@ p { margin: 0 0 1em; }
 
 
 /* ============ HOME: the shake scene ============ */
-/* A scroll-scrubbed film (frames from the Higgsfield clip, see src/make_frames.py): the Negg shakes, the shell
+/* A film that plays by itself on load (frames from the Higgsfield clip, see src/make_frames.py): the Negg shakes, the shell
    cracks and breaks away, the cap pops off, the peeled egg rises out and the Negg falls off the screen.
    The frames' backdrop is flattened to #f5f5f7, so the stage uses the same color and the film has no edges. */
-.shake { position: relative; height: 520vh; background: #f5f5f7; }
-.shake-stage { position: sticky; top: 56px; height: calc(100vh - 56px); height: calc(100svh - 56px); overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+.shake { position: relative; background: #f5f5f7; }
+.shake-stage { position: relative; height: calc(100vh - var(--above, 94px)); height: calc(100svh - var(--above, 94px)); min-height: 520px; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
 .shake-copy { position: relative; width: 100%; max-width: 900px; height: clamp(220px, 32vh, 300px); margin-top: clamp(20px, 5vh, 56px); text-align: center; z-index: 3; padding: 0 22px; }
 .sc { position: absolute; inset: 0 22px; display: flex; flex-direction: column; align-items: center; opacity: 0; transform: translateY(24px); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
 .sc.on { opacity: 1; transform: none; pointer-events: auto; }
@@ -114,9 +114,11 @@ p { margin: 0 0 1em; }
   -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent); mask-image: radial-gradient(closest-side, #000 82%, transparent); }
 .film canvas, .film img { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes film-in { from { opacity: 0; transform: translate(-50%, -44%) scale(.96); } }
-.scroll-hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: 26px; height: 40px; border: 2px solid #c7c7cc; border-radius: 14px; z-index: 9; }
-.scroll-hint::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; background: #c7c7cc; border-radius: 2px; animation: hint 1.6s infinite; }
-@keyframes hint { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+.replay { position: absolute; bottom: 20px; left: 50%; z-index: 9; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 0; border-radius: 980px;
+  background: rgba(0,0,0,.06); color: #1d1d1f; font: inherit; font-size: .9rem; cursor: pointer; opacity: 0; transform: translate(-50%, 8px); pointer-events: none;
+  transition: opacity .5s var(--ease), transform .5s var(--ease), background .2s; }
+.replay:hover { background: rgba(0,0,0,.1); }
+.shake.ended .replay { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 
 /* seven colors */
 .colors { padding: 110px 0 40px; }
@@ -497,7 +499,6 @@ body.lock { overflow: hidden; }
   body { font-size: 16px; }
   .wrap { padding: 0 16px; }
   .sec { padding: 64px 0; }
-  .shake { height: 440vh; }
   .shake-copy { height: 220px; margin-top: 18px; }
   .sc h1, .sc h2 { font-size: 2.5rem; }
   .color-row { grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }

@@ -79,44 +79,50 @@
   $$(".rv").forEach(el => io.observe(el));
 
   /* ---------- home: the shake scene ----------
-     Scroll progress p (0 to 1) through the tall section scrubs the film frame by frame (frames from the Higgsfield
-     clip, made by src/make_frames.py) and switches the captions: shake, shell lets go, hello Negg. */
+     Plays by itself when the page opens: the intro holds for a moment, then the film (frames from the Higgsfield
+     clip, made by src/make_frames.py) runs at the clip's own speed while the captions follow it: shake, shell
+     lets go, hello Negg. It ends on the peeled egg with a Replay button. */
   const scene = $("[data-scene=shake]");
   if (scene) {
     const film = $(".film", scene), cv = $("canvas", film), ctx = cv.getContext("2d"), poster = $("img", film);
-    const steps = $$(".sc", scene), hint = $(".scroll-hint", scene);
+    const steps = $$(".sc", scene), replay = $(".replay", scene);
     const n = +film.dataset.frames, base = film.dataset.src, imgs = new Array(n);
-    const END = .9;                 // the film finishes at 90% of the scroll, then holds on the peeled egg
-    const CAPS = [.06, .44, .66];   // caption changes: intro, shaking, shell coming off, done
-    let step = 0, last = -1, loaded = false;
-    function load() {
-      if (loaded) return; loaded = true;
-      // load every 4th frame first so a fast scroll still has something close to show, then fill in the rest
-      const order = [...Array(n).keys()].sort((a, b) => (a % 4 ? 1 : 0) - (b % 4 ? 1 : 0) || a - b);
-      order.forEach(i => { const im = new Image(); im.decoding = "async"; im.src = `${base}${String(i + 1).padStart(3, "0")}.jpg`;
-        im.onload = () => { imgs[i] = im; last = -1; req(); }; });
-    }
+    const HOLD = 1400;              // ms on the intro before the film starts
+    const FILM = n / 15 * 1000;     // the frames are 15 per second, so this is the clip's real length
+    const CAPS = [.49, .73];        // film progress where the captions change: shell lets go, done
+    let step = 0, last = -1, got = 0, t0 = 0, raf = 0, playing = false;
+    function setStep(k) { if (k !== step) { step = k; steps.forEach((el, i) => el.classList.toggle("on", i === k)); } }
     function show(f) {
-      if (f === last) return;
-      let k = f; while (k > 0 && !imgs[k]) k--;      // nearest loaded frame at or before f
-      if (!imgs[k]) return;
-      ctx.drawImage(imgs[k], 0, 0, cv.width, cv.height); last = f;
-      if (poster.style.opacity !== "0") poster.style.opacity = 0;
+      if (f === last || !imgs[f]) return;
+      ctx.drawImage(imgs[f], 0, 0, cv.width, cv.height); last = f;
+      poster.style.opacity = 0;
     }
-    function draw() {
-      const r = scene.getBoundingClientRect();
-      const p = clamp(-r.top / Math.max(1, scene.offsetHeight - innerHeight));
-      const k = CAPS.filter(c => p >= c).length;
-      if (k !== step) { step = k; steps.forEach((el, i) => el.classList.toggle("on", i === k)); }
-      hint.style.opacity = 1 - clamp(p * 14);
-      if (n) show(Math.round(clamp(p / END) * (n - 1)));
+    function tick(now) {
+      const t = now - t0;
+      if (t < HOLD) { raf = requestAnimationFrame(tick); return; }
+      const p = clamp((t - HOLD) / FILM);
+      setStep(1 + CAPS.filter(c => p >= c).length);
+      show(Math.round(p * (n - 1)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else { playing = false; scene.classList.add("ended"); }
     }
-    let ticking = false;
-    function req() { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; draw(); }); } }
-    if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => e.isIntersecting && load()), { rootMargin: "100% 0px" }).observe(scene);
-    else load();
-    addEventListener("scroll", req, { passive: true }); addEventListener("resize", req);
-    draw();
+    function play() {
+      cancelAnimationFrame(raf); playing = true; scene.classList.remove("ended");
+      setStep(0); last = -1; show(0); t0 = performance.now(); raf = requestAnimationFrame(tick);
+    }
+    function end() { setStep(steps.length - 1); show(n - 1); scene.classList.add("ended"); }
+    // start once every frame has loaded, so the film never stutters on a slow connection
+    function ready() { if (reduce) end(); else play(); }
+    for (let i = 0; i < n; i++) {
+      const im = new Image(); im.decoding = "async"; im.src = `${base}${String(i + 1).padStart(3, "0")}.jpg`;
+      im.onload = im.onerror = () => { if (im.naturalWidth) imgs[i] = im; if (++got === n) ready(); };
+    }
+    replay.addEventListener("click", play);
+    // fill exactly the first screen below the shipping banner and menu
+    const fit = () => scene.style.setProperty("--above", Math.round(scene.getBoundingClientRect().top + scrollY) + "px");
+    fit(); addEventListener("resize", fit);
+    // a tab opened in the background starts its intro over when it is first looked at
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && playing && performance.now() - t0 < HOLD) t0 = performance.now(); });
   }
 
   /* ---------- home: color hover ----------
