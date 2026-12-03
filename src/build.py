@@ -320,8 +320,20 @@ def build_home():
             "negg-deviled-egg-master-kit", "deviled-egg-master-kit", "deviled-egg-master-kit-traveller-edition", "negg-deviled-egg-piping-kit"]
     deviled = next((a for a in recipes if "classic" in a["handle"]), recipes[0])
     nframes = len(glob.glob(os.path.join(ROOT, "assets/anim/frames/*.jpg")))
-    colors_row = "".join(f'<figure class="cl rv rv-d{i % 4}"><img src="{href(f"assets/hero/negg-{c}.webp", root)}" alt="The Negg in {c}" loading="lazy"><figcaption>{c.title()}</figcaption></figure>'
-                         for i, c in enumerate(["red", "yellow", "fuchsia", "green", "white", "black", "blue"]))
+    # each color plays its own Higgsfield clip on hover: the cap swings open and a peeled egg rises
+    # (frame sheets from src/make_hover.py; app.js steps through them)
+    hpath = os.path.join(ROOT, "assets/anim/hover.json")
+    hinfo = json.load(open(hpath)) if os.path.exists(hpath) else {}
+    def color_fig(i, c):
+        if c not in hinfo:   # no clip yet: the plain photo
+            return (f'<figure class="cl rv rv-d{i % 4}"><div class="neg"><img class="still" src="{href(f"assets/hero/negg-{c}.webp", root)}" alt="The Negg in {c}" loading="lazy"></div>'
+                    f'<figcaption>{c.title()}</figcaption></figure>')
+        h = hinfo[c]
+        return (f'<figure class="cl rv rv-d{i % 4}" tabindex="0" data-hover="{href(f"assets/anim/hover/{c}.webp", root)}" data-n="{h['n']}" data-cols="{h['cols']}">'
+                f'<div class="neg" style="aspect-ratio:{h['w']}/{h['h']}"><img src="{href(f"assets/anim/hover/{c}-0.webp", root)}" alt="The Negg in {c}" loading="lazy">'
+                f'<canvas width="{h['w']}" height="{h['h']}" aria-hidden="true"></canvas></div>'
+                f'<figcaption>{c.title()}</figcaption></figure>')
+    colors_row = "".join(color_fig(i, c) for i, c in enumerate(["red", "yellow", "fuchsia", "green", "white", "black", "blue"]))
     body = f'''
 <section class="shake" data-scene="shake" aria-label="The Negg peeling an egg">
 <div class="shake-stage">

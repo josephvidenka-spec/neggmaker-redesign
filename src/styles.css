@@ -121,9 +121,13 @@ p { margin: 0 0 1em; }
 /* seven colors */
 .colors { padding: 110px 0 40px; }
 .color-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin: 10px 0 40px; }
-.cl { margin: 0; text-align: center; }
-.cl img { width: 100%; height: auto; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .14)); transition: transform .5s var(--ease); }
-.cl:hover img { transform: translateY(-10px) rotate(-6deg); }
+.cl { margin: 0; text-align: center; outline: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Hover (or tap) a color: the Negg lifts with a soft spring while its Higgsfield clip plays forward with an
+   easy ease (cap swings open, peeled egg rises); leaving eases it back closed. app.js drives the frames. */
+.neg { position: relative; width: 100%; transition: transform .7s cubic-bezier(.34, 1.4, .64, 1); }
+.neg img, .neg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cl.open .neg { transform: translateY(-10px) scale(1.04); }
+.neg img.still { position: static; height: auto; }
 .cl figcaption { margin-top: 12px; font-weight: 500; color: var(--muted); font-size: .95rem; }
 .btnrow.center { justify-content: center; }
 

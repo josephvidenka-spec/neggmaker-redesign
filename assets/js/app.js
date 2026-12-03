@@ -119,6 +119,64 @@
     draw();
   }
 
+  /* ---------- home: color hover ----------
+     Each color has a frame sheet from its Higgsfield clip (cap swings open, peeled egg rises). Hovering, tapping
+     or focusing plays it forward with an easy ease; leaving plays it back. Sheets load as the row nears the screen. */
+  const hovers = $$(".cl[data-hover]");
+  if (hovers.length) {
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // ease-in-out
+    const OPEN = 1500, CLOSE = 1000;   // ms for a full open / close
+    const items = hovers.map(fig => {
+      const cv = $("canvas", fig), it = { fig, cv, ctx: cv.getContext("2d"), n: +fig.dataset.n, cols: +fig.dataset.cols,
+        sheet: null, p: 0, from: 0, to: 0, start: 0, dur: 0, raf: 0, last: -1 };
+      return it;
+    });
+    function load(it) {
+      if (it.sheet) return;
+      it.sheet = new Image(); it.sheet.decoding = "async"; it.sheet.src = it.fig.dataset.hover;
+      it.sheet.onload = () => { it.last = -1; draw(it); };
+    }
+    function draw(it) {
+      if (!it.sheet || !it.sheet.complete || !it.sheet.naturalWidth) return;
+      const f = Math.round(it.p * (it.n - 1));
+      if (f === it.last) return;
+      const w = it.cv.width, h = it.cv.height;
+      it.ctx.drawImage(it.sheet, (f % it.cols) * w, Math.floor(f / it.cols) * h, w, h, 0, 0, w, h);
+      it.last = f;
+    }
+    function go(it, open) {
+      load(it);
+      it.fig.classList.toggle("open", open);
+      it.from = it.p; it.to = open ? 1 : 0; it.start = performance.now();
+      // a partly open Negg takes only its share of the time to finish
+      it.dur = (open ? OPEN : CLOSE) * Math.abs(it.to - it.from);
+      if (reduce) it.dur = 0;
+      cancelAnimationFrame(it.raf);
+      const step = now => {
+        const t = it.dur ? clamp((now - it.start) / it.dur) : 1;
+        it.p = it.from + (it.to - it.from) * ease(t);
+        draw(it);
+        if (t < 1) it.raf = requestAnimationFrame(step);
+      };
+      it.raf = requestAnimationFrame(step);
+    }
+    const touch = matchMedia("(hover: none)").matches;
+    items.forEach(it => {
+      if (!touch) {
+        it.fig.addEventListener("pointerenter", () => go(it, true));
+        it.fig.addEventListener("pointerleave", () => go(it, false));
+      } else {
+        it.fig.addEventListener("click", () => { const open = it.to !== 1; items.forEach(o => o !== it && o.to === 1 && go(o, false)); go(it, open); });
+      }
+      it.fig.addEventListener("focus", () => { if (!touch) go(it, true); });
+      it.fig.addEventListener("blur", () => go(it, false));
+      it.fig.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(it, it.to !== 1); } });
+    });
+    const row = hovers[0].parentElement;
+    if ("IntersectionObserver" in window) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { items.forEach(load); o.disconnect(); } }), { rootMargin: "300px 0px" }).observe(row);
+    else items.forEach(load);
+  }
+
   /* ---------- product page ---------- */
   const buy = $(".buy[data-product]");
   if (buy) {
