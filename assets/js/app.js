@@ -90,17 +90,19 @@
     const HOLD = 1400;              // ms on the intro before the film starts
     const FILM = n / 15 * 1000;     // the frames are 15 per second, so this is the clip's real length
     const CAPS = [.49, .73];        // film progress where the captions change: shell lets go, done
-    let step = 0, last = -1, got = 0, t0 = 0, raf = 0, playing = false;
-    function setStep(k) { if (k !== step) { step = k; steps.forEach((el, i) => el.classList.toggle("on", i === k)); } }
+    // `el` is time watched: it only grows while the page is on screen, so a page opened in the background
+    // (from a text message, a new tab) starts at the beginning when it is first seen
+    let step = 0, last = -1, got = 0, el = 0, prev = 0, raf = 0, playing = false;
+    function setStep(k) { if (k !== step) { step = k; steps.forEach((c, i) => c.classList.toggle("on", i === k)); } }
     function show(f) {
       if (f === last || !imgs[f]) return;
       ctx.drawImage(imgs[f], 0, 0, cv.width, cv.height); last = f;
       poster.style.opacity = 0;
     }
     function tick(now) {
-      const t = now - t0;
-      if (t < HOLD) { raf = requestAnimationFrame(tick); return; }
-      const p = clamp((t - HOLD) / FILM);
+      el += Math.min(now - prev, 100); prev = now;     // a long gap (tab hidden, phone locked) counts as one short step
+      if (el < HOLD) { raf = requestAnimationFrame(tick); return; }
+      const p = clamp((el - HOLD) / FILM);
       setStep(1 + CAPS.filter(c => p >= c).length);
       show(Math.round(p * (n - 1)));
       if (p < 1) raf = requestAnimationFrame(tick);
@@ -108,11 +110,12 @@
     }
     function play() {
       cancelAnimationFrame(raf); playing = true; scene.classList.remove("ended");
-      setStep(0); last = -1; show(0); t0 = performance.now(); raf = requestAnimationFrame(tick);
+      setStep(0); last = -1; show(0); el = 0; prev = performance.now(); raf = requestAnimationFrame(tick);
     }
-    function end() { setStep(steps.length - 1); show(n - 1); scene.classList.add("ended"); }
-    // start once every frame has loaded, so the film never stutters on a slow connection
-    function ready() { if (reduce) end(); else play(); }
+    // start once every frame has loaded (so it never stutters on a slow connection) and the page is on screen.
+    // It plays with reduced motion too: it is a short clip that stays in place, not motion that moves the page.
+    let loaded = false;
+    function ready() { loaded = true; if (!document.hidden) play(); }
     for (let i = 0; i < n; i++) {
       const im = new Image(); im.decoding = "async"; im.src = `${base}${String(i + 1).padStart(3, "0")}.jpg`;
       im.onload = im.onerror = () => { if (im.naturalWidth) imgs[i] = im; if (++got === n) ready(); };
@@ -121,8 +124,11 @@
     // fill exactly the first screen below the shipping banner and menu
     const fit = () => scene.style.setProperty("--above", Math.round(scene.getBoundingClientRect().top + scrollY) + "px");
     fit(); addEventListener("resize", fit);
-    // a tab opened in the background starts its intro over when it is first looked at
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && playing && performance.now() - t0 < HOLD) t0 = performance.now(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return;
+      if (loaded && !playing && last < 0) play();          // loaded while hidden: start now
+      else if (playing) prev = performance.now();         // resume where it was
+    });
   }
 
   /* ---------- home: color hover ----------
